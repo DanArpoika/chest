@@ -91,3 +91,4 @@ Now that we're officially only using the milk we have stored, I'm publishing thi
 - Improved Supply Display - something like "Days of Supply: 120 (Goal: 150 days until Apr 1)", or a current % of goal
 - Allow for units selection: ml or oz
 - Publish as npm package
+- Custom store interface with mysql/postgres as first new options
