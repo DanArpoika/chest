@@ -5,6 +5,7 @@ import {
   useData,
   printTotalsPerBag,
   viewBagData,
+  manageFeedingStages,
 } from "./commands/index.js";
 import { printHeader, cancellable, wasCancelled } from "./utils/flow.js";
 
@@ -26,6 +27,10 @@ async function main(): Promise<void> {
             {
               name: "View Bag Data  - see all entries for a bag identifier",
               value: "view",
+            },
+            {
+              name: "Manage Feeding Stages  - add or update feeding stages",
+              value: "feeding-stages",
             },
             new Separator(),
             { name: "Exit", value: "exit" },
@@ -53,6 +58,9 @@ async function main(): Promise<void> {
         break;
       case "view":
         await viewBagData(store);
+        break;
+      case "feeding-stages":
+        await manageFeedingStages(store);
         break;
       default:
         console.log("\nGoodbye!\n");

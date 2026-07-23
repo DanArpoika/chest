@@ -5,14 +5,14 @@ import type { Store } from "./types.js";
 const STORE_PATH = resolve("./", "data.json");
 
 export function loadStore(): Store {
-  if (!existsSync(STORE_PATH)) return { entries: [] };
+  if (!existsSync(STORE_PATH)) return { entries: [], feedingStages: [] };
 
   try {
     return JSON.parse(readFileSync(STORE_PATH, "utf8")) as Store;
   } catch {
     console.error("Could not parse data.json - starting fresh.");
 
-    return { entries: [] };
+    return { entries: [], feedingStages: [] };
   }
 }
 
