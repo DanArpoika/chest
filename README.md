@@ -1,8 +1,12 @@
-# Chest CLI
-
-A terminal-based tool for tracking expressed breast milk bags. Log new bags, mark them as used, and view stats to know which bags to use first.
-
-![Chest freezer full of milk bricks](docs/images/chest-freezer-of-milk-bricks.JPG)
+<p align="center">
+    <picture>
+        <source media="(prefers-color-scheme: dark)" srcset="docs/images/chest-lockup-dark-animated.svg">
+        <source media="(prefers-color-scheme: light)" srcset="docs/images/chest-lockup-light-animated.svg">
+        <img alt="Chest CLI" src="docs/images/chest-lockup-dark-animated.svg" width="300">
+    </picture>
+    <br />
+    A terminal-based tool for tracking expressed breast milk bags. Log new bags, mark them as used, and view stats to know which bags to use first.
+</p>
 
 ## Table of Contents
 
@@ -22,6 +26,8 @@ npm start
 ```
 
 Data is stored locally in `data.json`.
+
+![Chest freezer full of milk bricks](docs/images/chest-freezer-of-milk-bricks.JPG)
 
 ## Features
 
