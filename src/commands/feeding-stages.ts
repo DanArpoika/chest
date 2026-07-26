@@ -21,12 +21,12 @@ export async function manageFeedingStages(store: Store): Promise<void> {
       {
         message: !feedingStages.length
           ? "No feeding stages found. Please add a feeding stage first. (use ctrl+C to cancel)"
-          : "Select a feeding stage to edit (use ctrl+C to cancel):",
+          : "Select a feeding stage (use ctrl+C to cancel):",
         choices: [
           ...feedingStages.map((stage, index) => {
             return {
               name: `${format(stage.startDate, FMT)} (${stage.dailyConsumption} oz/day)${stage.description ? ` - ${stage.description.substring(0, 100)}` : " - No description"}`,
-              value: `edit-${index}`,
+              value: `select-${index}`,
             };
           }),
           new Separator(),
@@ -48,17 +48,47 @@ export async function manageFeedingStages(store: Store): Promise<void> {
     case "exit":
       return;
     default:
-      if (typeof action === "string" && action.startsWith("edit-")) {
+      if (typeof action === "string" && action.startsWith("select-")) {
         const index = parseInt(action.split("-")[1], 10);
-        const stage = feedingStages[index];
-
-        console.log(
-          `\nEditing Feeding Stage starting on ${format(stage.startDate, FMT)}\n`
-        );
-
-        await editFeedingStage(store, index);
+        await handleFeedingStageAction(store, index);
         await manageFeedingStages(store);
       }
+      break;
+  }
+}
+
+async function handleFeedingStageAction(
+  store: Store,
+  index: number
+): Promise<void> {
+  const stage = store.feedingStages[index];
+
+  const action = await cancellable(() =>
+    select(
+      {
+        message: `${format(stage.startDate, FMT)} (${stage.dailyConsumption} oz/day) - What would you like to do?`,
+        choices: [
+          { name: "Edit", value: "edit" },
+          { name: "Delete", value: "delete" },
+          new Separator(),
+          { name: "Back", value: "back" },
+        ],
+      },
+      {
+        clearPromptOnDone: true,
+      }
+    )
+  );
+
+  switch (action) {
+    case "edit":
+      await editFeedingStage(store, index);
+      break;
+    case "delete":
+      await deleteFeedingStage(store, index);
+      break;
+    case "back":
+    default:
       break;
   }
 }
@@ -115,7 +145,7 @@ async function triggerFeedingStageForm(
   if (wasCancelled(description)) return null;
 
   return {
-    startDate: new Date(startDate),
+    startDate: new Date(startDate + "T00:00:00"),
     dailyConsumption: parseFloat(dailyConsumption),
     description: description || undefined,
   };
@@ -146,5 +176,29 @@ async function editFeedingStage(store: Store, index: number) {
   // update the feeding stage in the store
   store.feedingStages[index] = updatedStage;
 
+  saveStore(store);
+}
+
+async function deleteFeedingStage(store: Store, index: number) {
+  const stage = store.feedingStages[index];
+
+  const confirm = await cancellable(() =>
+    select(
+      {
+        message: `Are you sure you want to delete the feeding stage starting on ${format(stage.startDate, FMT)}?`,
+        choices: [
+          { name: "No, keep it", value: false },
+          { name: "Yes, delete it", value: true },
+        ],
+      },
+      {
+        clearPromptOnDone: true,
+      }
+    )
+  );
+
+  if (!confirm) return;
+
+  store.feedingStages.splice(index, 1);
   saveStore(store);
 }
