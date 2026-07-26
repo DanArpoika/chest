@@ -50,6 +50,7 @@ export async function manageFeedingStages(store: Store): Promise<void> {
     default:
       if (typeof action === "string" && action.startsWith("select-")) {
         const index = parseInt(action.split("-")[1], 10);
+
         await handleFeedingStageAction(store, index);
         await manageFeedingStages(store);
       }
