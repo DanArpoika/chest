@@ -8,10 +8,16 @@ export interface Entry {
   usedDate: string | null;
 }
 
+export interface FeedingStage {
+  startDate: Date;
+  description?: string;
+  dailyConsumption: number; // in oz
+}
+
 export interface Store {
   entries: Entry[];
   dailyUsage?: number;
-  weaningTarget?: string;
+  feedingStages: FeedingStage[];
 }
 
 export interface PreFilledEntry {

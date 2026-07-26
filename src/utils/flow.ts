@@ -6,7 +6,7 @@ import {
   usePrefix,
 } from "@inquirer/core";
 import type { Store } from "../types.js";
-
+import { calculateSupplyDuration } from "./supply.js";
 export const CANCELLED = Symbol("CANCELLED");
 export type Cancellable<T> = T | typeof CANCELLED;
 
@@ -24,6 +24,7 @@ export async function cancellable<T>(
       if (message !== null) {
         console.log(message);
       }
+
       return CANCELLED;
     }
     throw error;
@@ -64,8 +65,8 @@ export function printHeader(store: Store): void {
   const unused = store.entries.filter((e) => !e.used);
   const usedCount = store.entries.filter((e) => e.used).length;
   const totalOz = unused.reduce((s, e) => s + e.amountOz, 0);
-  const dailyUsage = store.dailyUsage ?? 0;
-  const daysSupply = dailyUsage > 0 ? totalOz / dailyUsage : null;
+
+  const supplyResult = calculateSupplyDuration(totalOz, store.feedingStages);
 
   const width = 40;
   const top = "┌" + "─".repeat(width) + "┐";
@@ -74,7 +75,10 @@ export function printHeader(store: Store): void {
 
   const title = "Chest";
   const line1 = `Available: ${totalOz.toFixed(1)} oz (${unused.length} bags)`;
-  const line2 = `Used: ${usedCount} bags   Supply: ${daysSupply !== null ? daysSupply.toFixed(1) + " days" : "N/A"}`;
+  const line2 = `Used: ${usedCount} bags`;
+  const line3 = supplyResult
+    ? `Supply: until ${supplyResult.supplyUntilDate.toLocaleDateString("en-US", { year: "numeric", month: "long", day: "numeric" })}`
+    : "Set feeding stages to calculate supply";
 
   console.clear();
   console.log(top);
@@ -84,6 +88,7 @@ export function printHeader(store: Store): void {
   console.log(middle);
   console.log("│ " + line1.padEnd(width - 2) + " │");
   console.log("│ " + line2.padEnd(width - 2) + " │");
+  console.log("│ " + line3.padEnd(width - 2) + " │");
   console.log(bottom);
   console.log("");
 }
